@@ -12,8 +12,8 @@ public class BurgerTest {
 
     private Burger burger;
     private Bun bunMock;
-    private Ingredient ingredientMock1;
-    private Ingredient ingredientMock2;
+    private Ingredient firstIngredient;
+    private Ingredient secondIngredient;
 
     @Before
     public void setUp() {
@@ -23,15 +23,15 @@ public class BurgerTest {
         when(bunMock.getName()).thenReturn("black bun");
         when(bunMock.getPrice()).thenReturn(100f);
 
-        ingredientMock1 = mock(Ingredient.class);
-        when(ingredientMock1.getName()).thenReturn("hot sauce");
-        when(ingredientMock1.getType()).thenReturn(IngredientType.SAUCE);
-        when(ingredientMock1.getPrice()).thenReturn(100f);
+        firstIngredient = mock(Ingredient.class);
+        when(firstIngredient.getName()).thenReturn("hot sauce");
+        when(firstIngredient.getType()).thenReturn(IngredientType.SAUCE);
+        when(firstIngredient.getPrice()).thenReturn(100f);
 
-        ingredientMock2 = mock(Ingredient.class);
-        when(ingredientMock2.getName()).thenReturn("cutlet");
-        when(ingredientMock2.getType()).thenReturn(IngredientType.FILLING);
-        when(ingredientMock2.getPrice()).thenReturn(200f);
+        secondIngredient = mock(Ingredient.class);
+        when(secondIngredient.getName()).thenReturn("cutlet");
+        when(secondIngredient.getType()).thenReturn(IngredientType.FILLING);
+        when(secondIngredient.getPrice()).thenReturn(200f);
     }
 
     @Test
@@ -41,92 +41,83 @@ public class BurgerTest {
     }
 
     @Test
-    public void addIngredientShouldAddToList() {
-        burger.addIngredient(ingredientMock1);
+    public void addIngredientShouldIncreaseSize() {
+        burger.addIngredient(firstIngredient);
         assertEquals(1, burger.ingredients.size());
-        assertSame(ingredientMock1, burger.ingredients.get(0));
     }
 
     @Test
-    public void removeIngredientShouldRemoveByIndex() {
-        burger.addIngredient(ingredientMock1);
-        burger.addIngredient(ingredientMock2);
+    public void addIngredientShouldStoreIngredient() {
+        burger.addIngredient(firstIngredient);
+        assertSame(firstIngredient, burger.ingredients.get(0));
+    }
 
+    @Test
+    public void removeIngredientShouldDecreaseSize() {
+        burger.addIngredient(firstIngredient);
+        burger.addIngredient(secondIngredient);
         burger.removeIngredient(0);
-
         assertEquals(1, burger.ingredients.size());
-        assertSame(ingredientMock2, burger.ingredients.get(0));
+    }
+
+    @Test
+    public void removeIngredientShouldRemoveCorrectElement() {
+        burger.addIngredient(firstIngredient);
+        burger.addIngredient(secondIngredient);
+        burger.removeIngredient(0);
+        assertSame(secondIngredient, burger.ingredients.get(0));
     }
 
     @Test
     public void moveIngredientShouldMoveForward() {
-        burger.addIngredient(ingredientMock1);
-        burger.addIngredient(ingredientMock2);
-
+        burger.addIngredient(firstIngredient);
+        burger.addIngredient(secondIngredient);
         burger.moveIngredient(0, 1);
-
-        assertEquals(Arrays.asList(ingredientMock2, ingredientMock1), burger.ingredients);
+        assertEquals(Arrays.asList(secondIngredient, firstIngredient), burger.ingredients);
     }
 
     @Test
     public void moveIngredientShouldMoveBackward() {
-        burger.addIngredient(ingredientMock1);
-        burger.addIngredient(ingredientMock2);
-
+        burger.addIngredient(firstIngredient);
+        burger.addIngredient(secondIngredient);
         burger.moveIngredient(1, 0);
-
-        assertEquals(Arrays.asList(ingredientMock2, ingredientMock1), burger.ingredients);
+        assertEquals(Arrays.asList(secondIngredient, firstIngredient), burger.ingredients);
     }
 
     @Test
     public void getPriceWithoutIngredientsShouldReturnDoubleBunPrice() {
         burger.setBuns(bunMock);
-
         assertEquals(200f, burger.getPrice(), 0.0001f);
     }
 
     @Test
     public void getPriceWithIngredientsShouldSumBunAndIngredients() {
         burger.setBuns(bunMock);
-        burger.addIngredient(ingredientMock1);
-        burger.addIngredient(ingredientMock2);
-
+        burger.addIngredient(firstIngredient);
+        burger.addIngredient(secondIngredient);
         assertEquals(500f, burger.getPrice(), 0.0001f);
     }
 
     @Test
     public void getReceiptWithoutIngredientsShouldMatchExpectedFormat() {
         burger.setBuns(bunMock);
-
         String expected = String.format(
-                "(==== %s ====)%n" +
-                        "(==== %s ====)%n" +
-                        "%nPrice: %f%n",
-                bunMock.getName(), bunMock.getName(), burger.getPrice()
-        );
-
+                "(==== %s ====)%n(==== %s ====)%n%nPrice: %f%n",
+                bunMock.getName(), bunMock.getName(), burger.getPrice());
         assertEquals(expected, burger.getReceipt());
     }
 
     @Test
     public void getReceiptWithIngredientsShouldMatchExpectedFormat() {
         burger.setBuns(bunMock);
-        burger.addIngredient(ingredientMock1);
-        burger.addIngredient(ingredientMock2);
-
+        burger.addIngredient(firstIngredient);
+        burger.addIngredient(secondIngredient);
         String expected = String.format(
-                "(==== %s ====)%n" +
-                        "= %s %s =%n" +
-                        "= %s %s =%n" +
-                        "(==== %s ====)%n" +
-                        "%nPrice: %f%n",
+                "(==== %s ====)%n= %s %s =%n= %s %s =%n(==== %s ====)%n%nPrice: %f%n",
                 bunMock.getName(),
-                ingredientMock1.getType().toString().toLowerCase(), ingredientMock1.getName(),
-                ingredientMock2.getType().toString().toLowerCase(), ingredientMock2.getName(),
-                bunMock.getName(),
-                burger.getPrice()
-        );
-
+                firstIngredient.getType().toString().toLowerCase(), firstIngredient.getName(),
+                secondIngredient.getType().toString().toLowerCase(), secondIngredient.getName(),
+                bunMock.getName(), burger.getPrice());
         assertEquals(expected, burger.getReceipt());
     }
 }

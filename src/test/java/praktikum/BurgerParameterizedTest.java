@@ -17,31 +17,33 @@ public class BurgerParameterizedTest {
     private final String bunName;
     private final float bunPrice;
     private final boolean hasFirstIngredient;
-    private final IngredientType type1;
-    private final String name1;
-    private final float price1;
+    private final IngredientType firstIngredientType;
+    private final String firstIngredientName;
+    private final float firstIngredientPrice;
     private final boolean hasSecondIngredient;
-    private final IngredientType type2;
-    private final String name2;
-    private final float price2;
+    private final IngredientType secondIngredientType;
+    private final String secondIngredientName;
+    private final float secondIngredientPrice;
     private final float expectedPrice;
 
     public BurgerParameterizedTest(
             String bunName, float bunPrice,
-            boolean hasFirstIngredient, IngredientType type1, String name1, float price1,
-            boolean hasSecondIngredient, IngredientType type2, String name2, float price2,
+            boolean hasFirstIngredient, IngredientType firstIngredientType,
+            String firstIngredientName, float firstIngredientPrice,
+            boolean hasSecondIngredient, IngredientType secondIngredientType,
+            String secondIngredientName, float secondIngredientPrice,
             float expectedPrice
     ) {
         this.bunName = bunName;
         this.bunPrice = bunPrice;
         this.hasFirstIngredient = hasFirstIngredient;
-        this.type1 = type1;
-        this.name1 = name1;
-        this.price1 = price1;
+        this.firstIngredientType = firstIngredientType;
+        this.firstIngredientName = firstIngredientName;
+        this.firstIngredientPrice = firstIngredientPrice;
         this.hasSecondIngredient = hasSecondIngredient;
-        this.type2 = type2;
-        this.name2 = name2;
-        this.price2 = price2;
+        this.secondIngredientType = secondIngredientType;
+        this.secondIngredientName = secondIngredientName;
+        this.secondIngredientPrice = secondIngredientPrice;
         this.expectedPrice = expectedPrice;
     }
 
@@ -54,42 +56,53 @@ public class BurgerParameterizedTest {
         });
     }
 
-    @Test
-    public void shouldCalculatePriceAndBuildReceiptForDifferentSets() {
+    private Burger buildBurger() {
         Burger burger = new Burger();
-
         Bun bunMock = mock(Bun.class);
         when(bunMock.getName()).thenReturn(bunName);
         when(bunMock.getPrice()).thenReturn(bunPrice);
         burger.setBuns(bunMock);
 
+        if (hasFirstIngredient) {
+            Ingredient ingredient = mock(Ingredient.class);
+            when(ingredient.getType()).thenReturn(firstIngredientType);
+            when(ingredient.getName()).thenReturn(firstIngredientName);
+            when(ingredient.getPrice()).thenReturn(firstIngredientPrice);
+            burger.addIngredient(ingredient);
+        }
+        if (hasSecondIngredient) {
+            Ingredient ingredient = mock(Ingredient.class);
+            when(ingredient.getType()).thenReturn(secondIngredientType);
+            when(ingredient.getName()).thenReturn(secondIngredientName);
+            when(ingredient.getPrice()).thenReturn(secondIngredientPrice);
+            burger.addIngredient(ingredient);
+        }
+        return burger;
+    }
+
+    private String buildExpectedReceipt() {
         StringBuilder receiptBuilder = new StringBuilder();
         receiptBuilder.append(String.format("(==== %s ====)%n", bunName));
-
         if (hasFirstIngredient) {
-            Ingredient ing1 = mock(Ingredient.class);
-            when(ing1.getType()).thenReturn(type1);
-            when(ing1.getName()).thenReturn(name1);
-            when(ing1.getPrice()).thenReturn(price1);
-            burger.addIngredient(ing1);
-
-            receiptBuilder.append(String.format("= %s %s =%n", type1.toString().toLowerCase(), name1));
+            receiptBuilder.append(String.format("= %s %s =%n",
+                    firstIngredientType.toString().toLowerCase(), firstIngredientName));
         }
-
         if (hasSecondIngredient) {
-            Ingredient ing2 = mock(Ingredient.class);
-            when(ing2.getType()).thenReturn(type2);
-            when(ing2.getName()).thenReturn(name2);
-            when(ing2.getPrice()).thenReturn(price2);
-            burger.addIngredient(ing2);
-
-            receiptBuilder.append(String.format("= %s %s =%n", type2.toString().toLowerCase(), name2));
+            receiptBuilder.append(String.format("= %s %s =%n",
+                    secondIngredientType.toString().toLowerCase(), secondIngredientName));
         }
-
         receiptBuilder.append(String.format("(==== %s ====)%n", bunName));
         receiptBuilder.append(String.format("%nPrice: %f%n", expectedPrice));
+        return receiptBuilder.toString();
+    }
 
-        assertEquals(expectedPrice, burger.getPrice(), 0.0001f);
-        assertEquals(receiptBuilder.toString(), burger.getReceipt());
+    @Test
+    public void shouldCalculatePriceForDifferentSets() {
+        assertEquals(expectedPrice, buildBurger().getPrice(), 0.0001f);
+    }
+
+    @Test
+    public void shouldBuildReceiptForDifferentSets() {
+        assertEquals(buildExpectedReceipt(), buildBurger().getReceipt());
     }
 }

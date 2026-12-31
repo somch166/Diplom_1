@@ -17,21 +17,40 @@ public class SmokeCoverageTest {
     }
 
     @Test
-    public void bunAndIngredientGettersShouldReturnValues() {
-        Bun bun = new Bun("test bun", 123f);
-        assertEquals("test bun", bun.getName());
-        assertEquals(123f, bun.getPrice(), 0.0001f);
-
-        Ingredient ingredient = new Ingredient(IngredientType.FILLING, "test filling", 45f);
-        assertEquals(IngredientType.FILLING, ingredient.getType());
-        assertEquals("test filling", ingredient.getName());
-        assertEquals(45f, ingredient.getPrice(), 0.0001f);
+    public void bunNameShouldBeReturned() {
+        assertEquals("test bun", new Bun("test bun", 123f).getName());
     }
 
     @Test
-    public void databaseShouldReturnAvailableItems() {
-        Database database = new Database();
-        assertFalse(database.availableBuns().isEmpty());
-        assertFalse(database.availableIngredients().isEmpty());
+    public void bunPriceShouldBeReturned() {
+        assertEquals(123f, new Bun("test bun", 123f).getPrice(), 0.0001f);
+    }
+
+    @Test
+    public void ingredientTypeShouldBeReturned() {
+        assertEquals(IngredientType.FILLING,
+                new Ingredient(IngredientType.FILLING, "test filling", 45f).getType());
+    }
+
+    @Test
+    public void ingredientNameShouldBeReturned() {
+        assertEquals("test filling",
+                new Ingredient(IngredientType.FILLING, "test filling", 45f).getName());
+    }
+
+    @Test
+    public void ingredientPriceShouldBeReturned() {
+        assertEquals(45f,
+                new Ingredient(IngredientType.FILLING, "test filling", 45f).getPrice(), 0.0001f);
+    }
+
+    @Test
+    public void databaseShouldReturnBuns() {
+        assertFalse(new Database().availableBuns().isEmpty());
+    }
+
+    @Test
+    public void databaseShouldReturnIngredients() {
+        assertFalse(new Database().availableIngredients().isEmpty());
     }
 }
